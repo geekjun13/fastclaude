@@ -628,16 +628,18 @@ function buildPlans() {
     if (p.buffer) order.push(p.buffer);
     const quota = Math.max(30, Math.ceil(total / workDays / 10) * 10);
     const usedHere = {};
-    let di = 0;
+    let di = 0, lastDate = null, lastEnd = 0;
     for (const s of remaining) {
       let left = s.minutes;
       const parts = [];
       while (left > 0 && di < order.length) {
         const d = order[di], g = getDay(d), min = Math.min(20, left);
         const room = di >= workDays - 1 ? Infinity : quota - (usedHere[d] || 0);
-        const k = g.iv.findIndex(([x, y]) => y - x >= min);
+        // a step never starts before the previous step of this card has ended (same day: after its block + 10 min)
+        const after = d === lastDate ? lastEnd + 10 : 0;
+        const k = g.iv.findIndex(([x, y]) => y - Math.max(x, after) >= min);
         if (g.left < min || k < 0 || room < min) { di++; continue; }
-        const [x, y] = g.iv[k];
+        const [x0, y] = g.iv[k], x = Math.max(x0, after);
         let chunk = Math.min(left, g.left, y - x, room);
         const rest = left - chunk;
         if (rest > 0 && rest < 20) {
@@ -648,8 +650,9 @@ function buildPlans() {
         parts.push({ date: d, start: x, end: x + chunk, step: s.i, aid: a.id });
         usedHere[d] = (usedHere[d] || 0) + chunk;
         g.left -= chunk; left -= chunk;
-        g.iv[k] = [x + chunk + 10, y];
-        if (g.iv[k][1] - g.iv[k][0] < 20) g.iv.splice(k, 1);
+        lastDate = d; lastEnd = x + chunk;
+        // keep the part of the interval before this block for other cards, and the part after it
+        g.iv.splice(k, 1, ...[[x0, x - 10], [x + chunk + 10, y]].filter(([p0, p1]) => p1 - p0 >= 20));
         if (d === p.buffer) p.usedBuffer = true;
       }
       parts.forEach((b, n) => { b.part = n + 1; b.parts = parts.length; });

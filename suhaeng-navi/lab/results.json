@@ -1,0 +1,29 @@
+{
+  "seed": 20261205,
+  "students": 1000,
+  "assessments": 5037,
+  "onTime": {
+    "everyDay": {
+      "navi": 99.6,
+      "cram": 70.5,
+      "max": 99.9
+    },
+    "missedOneDay": {
+      "navi": 98.7,
+      "cram": 67.2,
+      "max": 99.9
+    }
+  },
+  "naviFailures": {
+    "total": 67,
+    "impossible": 4,
+    "missedDay": 49,
+    "planner": 14
+  },
+  "stepOrderBug": {
+    "beforeFix": 523,
+    "afterFix": 0
+  },
+  "planMsAvg": 0.22,
+  "runSeconds": 10.5
+}

@@ -37,6 +37,7 @@ views3 → study → calview → notify → pwa → main`.
 | `sw.js`, `manifest.webmanifest`, `icon*` | Installable app only |
 | `build-app.py` | Wraps `index.html` into `app.html` (full document + manifest). Re-run after editing `index.html` |
 | `demo/` | Stand-alone, simplified copies of the core logic for presentations (`core-demo.js`, `backward_planner.py`) |
+| `lab/simulate.js` | Seeded simulation that loads the real `cal.js` + `core.js` in `vm` (fake clock): 1,000 virtual students, 수행 내비 vs 벼락치기 vs EDF-max, failure reasons, step-order bug count vs `lab/legacy/core-before-fix.js`, plan timing → `lab/results.json` |
 
 ## State
 
@@ -94,7 +95,9 @@ EDF + greedy, recomputed on every render:
 4. Walk **forward** from the start placing steps in order with an even daily quota
    (`ceil(total / workDays / 10) × 10`, min 30), never chunks under 20 min, sharing capacity
    with earlier cards. Shortfall → `tight` / spill into the buffer day.
-5. "오늘 못 했어요" moves the start to tomorrow; `paceFactor` (median actual/planned of the last
+5. Steps of one card never overlap or reverse: a step starts after the previous step's block
+   (+10 min on the same day); the interval is split so the part before it stays usable.
+6. "오늘 못 했어요" moves the start to tomorrow; `paceFactor` (median actual/planned of the last
    20 focus sessions, ≥ 3 logs, clamped 0.7–1.6) scales step minutes.
 
 ## Notifications (notify.js)
@@ -114,6 +117,7 @@ cat $(grep -o '<script src="[a-z0-9]*.js"' index.html | sed 's/<script src="//;s
 python3 build-app.py                                 # regenerate app.html after editing index.html
 python3 -m http.server 8000                          # then open http://localhost:8000/app.html
 node demo/core-demo.js && python3 demo/backward_planner.py
+node lab/simulate.js                                 # after any planner change: same seed → same numbers
 ```
 
 Browser checks were done with Playwright + the preinstalled Chromium
